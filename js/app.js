@@ -318,6 +318,50 @@
   }
 
   // ── Home View ────────────────────────────────────────────────
+  function getSignedInUser() {
+    if (!window.AuthService || !window.AuthService.isAuthenticated()) return null;
+    return window.AuthService.getCurrentUser();
+  }
+
+  function renderFamilySyncCard(context) {
+    var user = getSignedInUser();
+    var prefix = context === 'parent' ? 'parent' : 'home';
+    var html = '<section class="family-sync-card' + (user ? ' connected' : '') + '" aria-label="Family progress account">';
+    html += '<div class="family-sync-icon" aria-hidden="true">' + (user ? '&#10003;' : '&#9729;') + '</div>';
+    html += '<div class="family-sync-copy"><span>For grown-ups</span>';
+    if (user) {
+      html += '<h2>Progress sync is on</h2>';
+      html += '<p>Learning progress is saved securely with Google.</p></div>';
+      html += '<a class="family-sync-action secondary" href="#parent">View parent area</a>';
+    } else {
+      html += '<h2>Save progress on every device</h2>';
+      html += '<p>Sign in with Google so Aariv can continue where he stopped.</p></div>';
+      html += '<button class="family-sync-action" id="' + prefix + '-google-signin-btn" type="button">Sign in with Google</button>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function bindGoogleSignIn(buttonId) {
+    var button = document.getElementById(buttonId);
+    if (!button) return;
+    button.addEventListener('click', function () {
+      button.disabled = true;
+      button.textContent = 'Opening Google...';
+      if (!window.AuthService) {
+        button.disabled = false;
+        button.textContent = 'Sign in with Google';
+        return;
+      }
+      window.AuthService.loginWithGoogle().then(function (result) {
+        if (result && result.error) {
+          button.disabled = false;
+          button.textContent = 'Sign in with Google';
+        }
+      });
+    });
+  }
+
   function renderHome() {
     Navigation.clearBreadcrumbs();
 
@@ -374,6 +418,7 @@
       html += '<button class="buddy-choice' + (id === theme.id ? ' selected' : '') + '" data-theme="' + id + '" aria-pressed="' + (id === theme.id) + '" aria-label="' + escapeHtml(item.name) + '">' + item.icon + '</button>';
     });
     html += '</div></section>';
+    html += renderFamilySyncCard('home');
     html += '<div class="grown-up-row"><a class="grown-up-link" href="#parent">Grown-up area</a></div></div>';
 
     contentEl.innerHTML = html;
@@ -390,6 +435,7 @@
     if (listenBtn) listenBtn.addEventListener('click', function () {
       AudioService.speak('Hi ' + name + '. What do you want to do? Choose Math, Reading, Science, My World, or Art and Music.');
     });
+    bindGoogleSignIn('home-google-signin-btn');
   }
 
   function renderAreaFocus(areaId) {
@@ -1185,6 +1231,8 @@
     html += '<p class="parent-header-subtitle">Detailed learning analytics for ' + escapeHtml(name) + '</p>';
     html += '</div>';
 
+    html += renderFamilySyncCard('parent');
+
     // Quick analytics
     html += '<div class="parent-section">';
     html += '<h2 class="parent-section-title">📊 Quick Overview</h2>';
@@ -1254,6 +1302,8 @@
     html += '</div>';
 
     contentEl.innerHTML = html;
+
+    bindGoogleSignIn('parent-google-signin-btn');
 
     // Export
     document.getElementById('export-btn').addEventListener('click', function () {

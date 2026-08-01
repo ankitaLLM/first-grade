@@ -478,6 +478,90 @@ body.child-mode .logo-text {
   letter-spacing: -.02em;
 }
 
+.family-sync-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  max-width: 1040px;
+  margin: 22px auto;
+  padding: 18px 20px;
+  border: 1px solid #d9dded;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(48, 59, 94, .08);
+}
+
+.family-sync-card.connected {
+  border-color: #b9e4d5;
+  background: #f3fbf8;
+}
+
+.family-sync-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: #eeecff;
+  color: #5149c9;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.family-sync-card.connected .family-sync-icon {
+  background: #dff6ed;
+  color: #14745c;
+}
+
+.family-sync-copy span {
+  color: #645bd4;
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.family-sync-copy h2 {
+  margin: 2px 0 3px;
+  color: #293650;
+  font-size: 1.08rem;
+}
+
+.family-sync-copy p {
+  margin: 0;
+  color: #667087;
+  font-size: .9rem;
+}
+
+.family-sync-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: #5d55dd;
+  color: #fff;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 900;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.family-sync-action.secondary {
+  background: #fff;
+  color: #3f3a9f;
+  border: 2px solid #cac6f5;
+}
+
+.family-sync-action:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
 .sound-control {
   position: relative;
 }
@@ -1205,6 +1289,8 @@ body.child-mode .btn-primary {
   .area-progress-label span { display: none; }
   .buddy-picker { align-items: flex-start; flex-direction: column; padding: 17px; }
   .buddy-choices { width: 100%; justify-content: space-between; }
+  .family-sync-card { grid-template-columns: auto 1fr; }
+  .family-sync-action { grid-column: 1 / -1; width: 100%; }
   .area-focus-hero { grid-template-columns: auto 1fr; gap: 14px; padding: 18px; }
   .area-focus-character { width: 62px; height: 62px; border-radius: 20px; font-size: 2.25rem; }
   .area-focus-progress { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; width: 100%; }
