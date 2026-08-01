@@ -31,3 +31,20 @@ Start the included static server:
 ```powershell
 node scripts/serve-local.js
 ```
+
+## Live site and sign-in
+
+The application is deployed through GitHub Pages at
+[ankitallm.github.io/first-grade](https://ankitallm.github.io/first-grade/).
+Every push to `main` runs `.github/workflows/deploy.yml`.
+
+The browser uses the Supabase project configured in `js/config.js`. Google sign-in
+returns to `https://ankitallm.github.io/first-grade/`, and signed-in progress is
+stored in the `public.progress` row belonging to that user's Supabase ID. Local
+progress remains available when the family chooses not to sign in.
+
+Supabase Authentication must keep this exact production URL in **URL
+Configuration > Redirect URLs**. The Google provider's authorized redirect URI is
+the Supabase callback URL shown by Supabase under **Authentication > Providers >
+Google**. The reproducible table and row-level-security definition is in
+`supabase/progress.sql`.

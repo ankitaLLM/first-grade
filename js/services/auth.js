@@ -8,7 +8,7 @@ window.AuthService = (function () {
 
   // Initialize and listen for authentication state changes
   function init() {
-    if (!window.SupabaseService.isReady()) {
+    if (!window.SupabaseService || !window.SupabaseService.isReady()) {
       return;
     }
 
@@ -16,6 +16,11 @@ window.AuthService = (function () {
 
     // Check initial session
     client.auth.getSession().then(function (result) {
+      if (result.error) {
+        console.error('AuthService: failed to restore session', result.error);
+        updateUser(null);
+        return;
+      }
       var session = result.data && result.data.session;
       updateUser(session ? session.user : null);
     });
@@ -56,6 +61,17 @@ window.AuthService = (function () {
     };
   }
 
+  function getRedirectUrl() {
+    var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocal && window.CONFIG && window.CONFIG.productionUrl) {
+      return window.CONFIG.productionUrl;
+    }
+
+    var path = window.location.pathname.replace(/index\.html$/, '');
+    if (path.slice(-1) !== '/') path += '/';
+    return window.location.origin + path;
+  }
+
   // Set up listeners once Supabase client is ready
   setTimeout(init, 100);
 
@@ -72,23 +88,28 @@ window.AuthService = (function () {
 
     // Trigger Google Sign-In OAuth flow
     loginWithGoogle: function () {
-      if (!window.SupabaseService.isReady()) {
+      if (!window.SupabaseService || !window.SupabaseService.isReady()) {
         alert('Supabase database sync is not configured yet. Please configure js/config.js first!');
-        return;
+        return Promise.resolve({ error: new Error('Supabase is not configured.') });
       }
 
       var client = window.SupabaseService.getClient();
-      
-      // Redirect URL should be the current page location
-      var redirectUrl = window.location.origin + window.location.pathname;
-      
-      client.auth.signInWithOAuth({
+
+      return client.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: redirectUrl
+          redirectTo: getRedirectUrl()
         }
+      }).then(function (result) {
+        if (result.error) {
+          console.error('AuthService: Google sign-in error', result.error);
+          alert('Google sign-in could not start. Please try again.');
+        }
+        return result;
       }).catch(function (error) {
-        console.error('AuthService: Google Sign-in error', error);
+        console.error('AuthService: Google sign-in error', error);
+        alert('Google sign-in could not start. Please check the connection and try again.');
+        return { error: error };
       });
     },
 
@@ -117,6 +138,8 @@ window.AuthService = (function () {
       return function unsubscribe() {
         listeners = listeners.filter(function (cb) { return cb !== callback; });
       };
-    }
+    },
+
+    getRedirectUrl: getRedirectUrl
   };
 })();

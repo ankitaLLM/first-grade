@@ -87,6 +87,8 @@ window.Storage = (function () {
         student_name: getActiveProfileName(data),
         data: data,
         updated_at: new Date().toISOString()
+      }, {
+        onConflict: 'user_id'
       })
       .then(function (result) {
         if (result.error) {
