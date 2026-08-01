@@ -25,6 +25,8 @@ window.AppData.social = {
           id: 'lesson-17-1',
           number: '17.1',
           title: 'What is a Community',
+          standards: ['PA Grade 1 social studies: connect to communities'],
+          sourceBasis: 'Pennsylvania Grade 1 social studies instructional focus',
           learnContent: {
             title: 'What is a Community?',
             paragraphs: [
@@ -43,34 +45,53 @@ window.AppData.social = {
           },
           activity: {
             type: 'sorting',
-            instruction: 'Sort these into the right type of community!',
+            instruction: 'Put each card with community PEOPLE or community PLACES.',
             categories: [
               {
-                name: 'City',
+                name: 'People Who Help',
                 items: [
-                  { value: 'skyscrapers', text: 'Tall skyscrapers' },
-                  { value: 'subway', text: 'Subway trains' }
+                  { value: 'teacher', text: 'Teacher' },
+                  { value: 'librarian', text: 'Librarian' }
                 ]
               },
               {
-                name: 'Rural',
+                name: 'Places We Share',
                 items: [
-                  { value: 'farm', text: 'Big farm' },
-                  { value: 'barn', text: 'Red barn' }
+                  { value: 'school', text: 'School' },
+                  { value: 'park', text: 'Park' }
                 ]
               }
             ],
             items: [
-              { value: 'skyscrapers', text: 'Tall skyscrapers', icon: '🏙️' },
-              { value: 'farm', text: 'Big farm', icon: '🌾' },
-              { value: 'subway', text: 'Subway trains', icon: '🚇' },
-              { value: 'barn', text: 'Red barn', icon: '🏚️' }
-            ]
+              { value: 'teacher', text: 'Teacher', icon: '🧑‍🏫' },
+              { value: 'school', text: 'School', icon: '🏫' },
+              { value: 'librarian', text: 'Librarian', icon: '🧑‍💼' },
+              { value: 'park', text: 'Park', icon: '🌳' }
+            ],
+            explanation: 'A community includes people who help and places that people share.'
           },
           checkQuestions: [
-            { question: 'What is a community?', options: ['A place where people live, work, and play together', 'A place with only houses', 'A place with no people', 'A single building'], correct: 0 },
-            { question: 'Which is a BIG community with tall buildings?', options: ['Farm', 'City', 'Forest', 'Ocean'], correct: 1 },
-            { question: 'What do people in a community do?', options: ['Ignore each other', 'Never share', 'Help each other', 'Stay alone'], correct: 2 }
+            {
+              visual: '🏠 🏫 🌳',
+              question: 'What is a community?',
+              options: ['People and places connected together', 'Only one building', 'A place with no people'],
+              correct: 0,
+              explanation: 'A community is made of connected people and places where they live, learn, work, and play.'
+            },
+            {
+              visual: '📚',
+              question: 'Which place can people in a community share?',
+              options: ['A library', 'One person’s shoe', 'One person’s toothbrush'],
+              correct: 0,
+              explanation: 'A library is a community place where many people can read and learn.'
+            },
+            {
+              visual: '🗑️ 🌳',
+              question: 'How can you help at a community park?',
+              options: ['Put trash in a bin', 'Leave trash on the grass', 'Break a park sign'],
+              correct: 0,
+              explanation: 'Putting trash in a bin helps keep a shared park clean and safe.'
+            }
           ]
         },
         // --- Lesson 17.2: Community Helpers ---
@@ -615,7 +636,7 @@ window.AppData.social = {
           checkQuestions: [
             { question: 'What is a mountain?', options: ['A flat area', 'Very tall and rocky land', 'A body of water', 'A type of tree'], correct: 1 },
             { question: 'What is an island?', options: ['A tall hill', 'A dry desert', 'Land surrounded by water', 'A type of cloud'], correct: 2 },
-            { question: 'What is a desert like?', options: ['Wet and rainy', 'Hot and dry', 'Cold and snowy', 'Full of trees'], correct: 1 }
+            { question: 'What do all deserts have in common?', options: ['They get very little rain', 'They are always hot', 'They are covered with trees'], correct: 0, explanation: 'A desert is very dry. Some deserts are hot, and some are cold.' }
           ]
         },
         // --- Lesson 19.4: My Address & Location ---

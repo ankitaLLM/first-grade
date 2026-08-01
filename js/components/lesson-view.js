@@ -8,6 +8,7 @@ window.LessonView = (function () {
   var currentLesson = null;
   var currentModule = null;
   var currentStep = 'learn';
+  var isReviewMode = false;
 
   function renderWorksheetHeader() {
     var name = typeof Storage !== 'undefined' && typeof Storage.getStudentName === 'function' ? Storage.getStudentName() : '';
@@ -31,7 +32,7 @@ window.LessonView = (function () {
     });
   }
 
-  function render(container, moduleId, lessonId) {
+  function render(container, moduleId, lessonId, options) {
     var mod = Progress.findModule(moduleId);
     var lesson = Progress.findLesson(moduleId, lessonId);
     if (!mod || !lesson) {
@@ -41,37 +42,31 @@ window.LessonView = (function () {
 
     currentModule = mod;
     currentLesson = lesson;
-    currentStep = 'learn';
-
+    isReviewMode = !!(options && options.review);
     var lessonStatus = Storage.getLessonStatus(lesson.id) || {};
-    var lessonIndex = mod.lessons.indexOf(lesson);
+    var initialStep = isReviewMode ? 'learn' : (!lessonStatus.learnDone ? 'learn' :
+      (!lessonStatus.practiceDone ? 'practice' :
+        (!lessonStatus.checkDone ? 'check' : 'finish')));
+    currentStep = initialStep;
 
-    // Build lesson view
-    var html = '<div class="lesson-view">';
-
-    // Sidebar
-    html += renderSidebar(mod, lesson, lessonIndex);
-
-    // Main content
+    var theme = window.SessionService ? SessionService.getTheme() : { icon: '⭐', name: 'Learning Team' };
+    var lessonArea = window.SessionService ? SessionService.getArea(mod.subject) : null;
+    var lessonStyle = lessonArea ? ' style="--area-color:' + lessonArea.color + ';--area-soft:' + lessonArea.softColor + '"' : '';
+    var html = '<div class="lesson-view structured-lesson"' + lessonStyle + '>';
     html += '<div class="lesson-main">';
+    html += '<div class="session-topline"><a class="session-home-link" href="#home">← Today</a>';
+    html += '<span class="today-time">' + (isReviewMode ? '↻ Quick review' : theme.icon + ' ' + theme.name) + '</span></div>';
     html += renderLessonHeader(lesson);
     html += renderStepTabs(lessonStatus);
     html += '<div id="step-content-area"></div>';
-    html += renderLessonNav(mod, lessonIndex);
     html += '</div>'; // end lesson-main
-
     html += '</div>'; // end lesson-view
 
     container.innerHTML = html;
     bindSpeakButtons(container);
 
-    // Render initial step content
-    renderStepContent('learn');
-
-    // Bind sidebar clicks
-    bindSidebarEvents(mod, container);
+    renderStepContent(initialStep);
     bindStepTabEvents(lessonStatus);
-    bindNavEvents(mod, lessonIndex);
   }
 
   function renderSidebar(mod, activeLesson, activeIndex) {
@@ -120,14 +115,17 @@ window.LessonView = (function () {
 
   function renderStepTabs(status) {
     return '<div class="step-tabs">' +
-      '<button class="step-tab active' + (status.learnDone ? ' completed' : '') + '" data-step="learn">' +
-        '<span class="step-tab-icon">📘</span> <span>Learn</span>' +
+      '<button class="step-tab' + (currentStep === 'learn' ? ' active' : '') + (status.learnDone ? ' completed' : '') + '" data-step="learn">' +
+        '<span class="step-tab-icon">👋</span> <span>1. Warm-up</span>' +
       '</button>' +
-      '<button class="step-tab' + (status.practiceDone ? ' completed' : '') + '" data-step="practice">' +
-        '<span class="step-tab-icon">🎯</span> <span>Practice</span>' +
+      '<button class="step-tab' + (currentStep === 'practice' ? ' active' : '') + (status.practiceDone ? ' completed' : '') + (!status.learnDone ? ' locked' : '') + '" data-step="practice">' +
+        '<span class="step-tab-icon">📘</span> <span>2. Learn Together</span>' +
       '</button>' +
-      '<button class="step-tab' + (status.checkDone ? ' completed' : '') + '" data-step="check">' +
-        '<span class="step-tab-icon">✅</span> <span>Check</span>' +
+      '<button class="step-tab' + (currentStep === 'check' ? ' active' : '') + (status.checkDone ? ' completed' : '') + (!status.practiceDone ? ' locked' : '') + '" data-step="check">' +
+        '<span class="step-tab-icon">✏️</span> <span>3. Your Turn</span>' +
+      '</button>' +
+      '<button class="step-tab' + (currentStep === 'finish' ? ' active' : '') + (status.completed ? ' completed' : ' locked') + '" data-step="finish">' +
+        '<span class="step-tab-icon">⭐</span> <span>4. Finish</span>' +
       '</button>' +
       '</div>';
   }
@@ -148,12 +146,15 @@ window.LessonView = (function () {
       case 'check':
         renderCheckStep(area);
         break;
+      case 'finish':
+        renderFinishStep(area);
+        break;
     }
   }
 
   function renderLearnStep(area) {
     var learn = currentLesson.learnContent || {};
-    var html = '<div class="step-content">';
+    var html = '<div class="step-content"><div class="session-step-label">Step 1 of 4 · Warm-up</div>';
     html += '<div class="learn-content">';
     html += renderWorksheetHeader();
 
@@ -208,7 +209,7 @@ window.LessonView = (function () {
 
     // Mark as done button
     html += '<div class="step-complete-btn">';
-    html += '<button class="btn btn-primary btn-lg" id="learn-done-btn">✅ I Learned It! Go to Practice →</button>';
+    html += '<button class="btn btn-primary btn-lg" id="learn-done-btn">I\'m Ready · Learn Together →</button>';
     html += '</div>';
 
     html += '</div>'; // end step-content
@@ -219,11 +220,12 @@ window.LessonView = (function () {
     var doneBtn = document.getElementById('learn-done-btn');
     if (doneBtn) {
       doneBtn.addEventListener('click', function () {
+        var wasDone = (Storage.getLessonStatus(currentLesson.id) || {}).learnDone;
         Storage.saveLessonStep(currentLesson.id, 'learn');
         markTabComplete('learn');
         switchToStep('practice');
         AudioService.correct();
-        Storage.addPoints(5);
+        if (!wasDone) Storage.addPoints(5);
         Progress.updateHeaderStats();
       });
     }
@@ -244,28 +246,33 @@ window.LessonView = (function () {
       return;
     }
 
-    area.innerHTML = '<div class="step-content" id="practice-container"></div>';
+    area.innerHTML = '<div class="step-content" id="practice-container"><div class="session-step-label">Step 2 of 4 · Learn Together</div></div>';
     var practiceContainer = document.getElementById('practice-container');
 
     Activities.render(practiceContainer, activity, function (isCorrect) {
+      if (!isCorrect) {
+        renderPracticeStep(area);
+        return;
+      }
+      var wasDone = (Storage.getLessonStatus(currentLesson.id) || {}).practiceDone;
       Storage.saveLessonStep(currentLesson.id, 'practice');
       markTabComplete('practice');
-      Storage.addPoints(isCorrect ? 10 : 5);
+      if (!wasDone) Storage.addPoints(10);
       Progress.updateHeaderStats();
 
-      // Auto-advance to check after a moment
       setTimeout(function () {
         switchToStep('check');
-      }, 500);
+      }, 250);
     });
 
-    var headerDiv = document.createElement('div');
-    headerDiv.innerHTML = renderWorksheetHeader();
-    practiceContainer.insertBefore(headerDiv.firstChild, practiceContainer.firstChild);
+    practiceContainer.insertAdjacentHTML('afterbegin', renderWorksheetHeader());
+    practiceContainer.insertAdjacentHTML('afterbegin', '<div class="session-step-label">Step 2 of 4 · Learn Together</div>');
   }
 
   function renderCheckStep(area) {
-    var questions = currentLesson.checkQuestions || [];
+    var questions = window.QuestionQuality
+      ? QuestionQuality.prepareAll(currentLesson.checkQuestions || [])
+      : (currentLesson.checkQuestions || []);
     if (questions.length === 0) {
       area.innerHTML = '<div class="step-content"><div class="empty-state"><span class="empty-state-icon">✅</span><h3>No check questions for this lesson</h3><p>You\'re all done with this lesson!</p><button class="btn btn-primary" id="complete-lesson-btn">Complete Lesson 🎉</button></div></div>';
       var completeBtn = document.getElementById('complete-lesson-btn');
@@ -283,24 +290,40 @@ window.LessonView = (function () {
 
     function renderCheckQuestion() {
       if (currentQ >= questions.length) {
-        // Done
+        var needed = Math.ceil(questions.length * 0.67);
+        if (checkScore < needed) {
+          area.innerHTML = '<div class="step-content session-retry">' +
+            '<span class="session-retry-icon">💪</span>' +
+            '<h2>Good practice!</h2>' +
+            '<p>You got ' + checkScore + ' of ' + questions.length + '. Let\'s look once more and try again.</p>' +
+            '<button class="btn btn-primary btn-lg" id="retry-check-btn">Try These Again</button></div>';
+          document.getElementById('retry-check-btn').addEventListener('click', function () {
+            currentQ = 0;
+            checkScore = 0;
+            renderCheckQuestion();
+          });
+          return;
+        }
         completeLessonCheck(checkScore);
         return;
       }
 
       var q = questions[currentQ];
       var letters = ['A', 'B', 'C', 'D'];
-      var html = '<div class="step-content">';
+      var spokenQuestion = q.spokenPrompt || (q.question + '. Choices: ' + (q.options || []).join(', '));
+      var html = '<div class="step-content"><div class="session-step-label">Step 3 of 4 · Your Turn</div>';
       html += '<div class="quiz-question-card">';
       html += renderWorksheetHeader();
       html += '<div class="quiz-question-number">Check ' + (currentQ + 1) + ' of ' + questions.length + '</div>';
+      if (q.visual) html += '<div class="question-visual">' + q.visual + '</div>';
       html += '<div style="display:flex;align-items:center;gap:12px;margin-bottom:var(--space-md)">' +
                 '<div class="quiz-question-text" style="margin-bottom:0">' + q.question + '</div>' +
-                '<button class="btn-icon speak-btn" data-text="' + q.question + '" title="Read Aloud">🔊</button>' +
+                '<button class="btn-icon speak-btn" data-text="' + spokenQuestion.replace(/"/g, '&quot;') + '" title="Read question and choices">🔊</button>' +
               '</div>';
+      if (q.supportText) html += '<p class="question-support">' + q.supportText + '</p>';
       html += '<div class="quiz-options">';
       (q.options || []).forEach(function (opt, i) {
-        html += '<div class="quiz-option" data-index="' + i + '">';
+        html += '<div class="quiz-option" role="button" tabindex="0" data-index="' + i + '">';
         html += '<span class="quiz-option-letter">' + letters[i] + '</span>';
         html += '<span class="quiz-option-bubble"></span>';
         html += '<span class="quiz-option-text">' + opt + '</span>';
@@ -319,7 +342,7 @@ window.LessonView = (function () {
       var answered = false;
       var options = document.querySelectorAll('.quiz-option');
       options.forEach(function (opt) {
-        opt.addEventListener('click', function () {
+        function answerQuestion() {
           if (answered) return;
           answered = true;
           AudioService.click();
@@ -345,7 +368,8 @@ window.LessonView = (function () {
             fb.classList.remove('hidden');
             fb.className = 'quiz-feedback ' + (isCorrect ? 'correct' : 'wrong');
             fb.innerHTML = '<span class="quiz-feedback-icon">' + (isCorrect ? '🎉' : '💡') + '</span>' +
-              '<div><p class="quiz-feedback-text">' + (isCorrect ? 'Correct!' : 'Not quite!') + '</p></div>';
+              '<div><p class="quiz-feedback-text">' + (isCorrect ? 'Correct!' : 'Let’s learn from this one.') + '</p>' +
+              (q.explanation ? '<p class="quiz-feedback-explanation">' + q.explanation + '</p>' : '') + '</div>';
           }
 
           if (isCorrect) AudioService.correct();
@@ -360,6 +384,13 @@ window.LessonView = (function () {
               renderCheckQuestion();
             });
           }
+        }
+        opt.addEventListener('click', answerQuestion);
+        opt.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            answerQuestion();
+          }
         });
       });
     }
@@ -368,23 +399,57 @@ window.LessonView = (function () {
   }
 
   function completeLessonCheck(checkScore) {
+    var wasDone = (Storage.getLessonStatus(currentLesson.id) || {}).checkDone;
     Storage.saveLessonStep(currentLesson.id, 'check');
     Storage.saveLessonCheckScore(currentLesson.id, checkScore);
     markTabComplete('check');
-    Storage.addPoints(checkScore * 5);
+    if (!wasDone) Storage.addPoints(checkScore * 5);
     Progress.updateHeaderStats();
+    switchToStep('finish');
+    if (window.Rewards) Rewards.launchConfetti(45);
+    if (window.AudioService) AudioService.levelUp();
+  }
 
-    // Show celebration
-    Rewards.showCelebration(
-      'Lesson Complete!',
-      currentLesson.title + ' — Great work, champion!',
-      '🎉'
-    );
+  function renderFinishStep(area) {
+    var status = Storage.getLessonStatus(currentLesson.id) || {};
+    if (!status.completed) {
+      switchToStep(!status.learnDone ? 'learn' : (!status.practiceDone ? 'practice' : 'check'));
+      return;
+    }
+
+    var theme = window.SessionService ? SessionService.getTheme() : { icon: '⭐' };
+    var areaInfo = window.SessionService ? SessionService.getArea(currentModule.subject) : null;
+    var areaState = areaInfo ? SessionService.getAreaState(currentModule.subject) : null;
+    var nextArea = areaInfo ? SessionService.getNextArea(currentModule.subject) : null;
+    var nextLesson = areaState && areaState.nextLesson;
+    var hasDifferentNextLesson = nextLesson && nextLesson.lesson.id !== currentLesson.id;
+    area.innerHTML = '<div class="step-content session-finish">' +
+      '<div class="session-step-label">Step 4 of 4 · Finish</div>' +
+      '<span class="session-finish-icon">' + theme.icon + '⭐</span>' +
+      '<h2>' + (isReviewMode ? 'Review complete!' : 'You finished this skill!') + '</h2>' +
+      '<p>You warmed up, learned together, and showed what you know. Choose what feels right next.</p>' +
+      '<div class="finish-choice-grid">' +
+        (areaInfo ? '<a class="finish-choice primary" href="#area/' + areaInfo.id + '"><span>See my ' + areaInfo.name + ' path</span><strong>' + areaInfo.icon + ' Back to area →</strong></a>' : '') +
+        (hasDifferentNextLesson ? '<a class="finish-choice" href="' + SessionService.lessonHref(nextLesson, false) + '"><span>Stay in ' + areaInfo.name + '</span><strong>Next skill →</strong></a>' : '') +
+        (nextArea ? '<a class="finish-choice" href="#area/' + nextArea.id + '"><span>Change learning area</span><strong>' + nextArea.icon + ' Try ' + nextArea.name + ' →</strong></a>' : '') +
+      '</div>' +
+      '</div>';
   }
 
   function markTabComplete(step) {
     var tab = document.querySelector('.step-tab[data-step="' + step + '"]');
     if (tab) tab.classList.add('completed');
+
+    var status = Storage.getLessonStatus(currentLesson.id) || {};
+    var practiceTab = document.querySelector('.step-tab[data-step="practice"]');
+    var checkTab = document.querySelector('.step-tab[data-step="check"]');
+    var finishTab = document.querySelector('.step-tab[data-step="finish"]');
+    if (practiceTab && status.learnDone) practiceTab.classList.remove('locked');
+    if (checkTab && status.practiceDone) checkTab.classList.remove('locked');
+    if (finishTab && status.completed) {
+      finishTab.classList.remove('locked');
+      finishTab.classList.add('completed');
+    }
 
     // Also update sidebar lesson item
     var lessonItem = document.querySelector('.lesson-list-item[data-lesson="' + currentLesson.id + '"]');
@@ -412,6 +477,12 @@ window.LessonView = (function () {
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         var step = tab.dataset.step;
+        var latest = Storage.getLessonStatus(currentLesson.id) || {};
+        var allowed = step === 'learn' ||
+          (step === 'practice' && latest.learnDone) ||
+          (step === 'check' && latest.practiceDone) ||
+          (step === 'finish' && latest.completed);
+        if (!allowed) return;
         switchToStep(step);
         AudioService.click();
       });

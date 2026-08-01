@@ -23,6 +23,8 @@ window.AppData.art = {
           id: 'lesson-21-1',
           number: '21.1',
           title: 'Primary Colors',
+          standards: ['PA Arts and Humanities 9.1: visual-art elements and media'],
+          sourceBasis: 'Pennsylvania Arts and Humanities standards and Core Knowledge Visual Arts Grade 1',
           learnContent: {
             title: 'What Are Primary Colors?',
             paragraphs: [
@@ -70,9 +72,27 @@ window.AppData.art = {
             ]
           },
           checkQuestions: [
-            { question: 'Which of these is a primary color?', options: ['Green', 'Red', 'Orange', 'Purple'], correct: 1 },
-            { question: 'How many primary colors are there?', options: ['2', '3', '4', '5'], correct: 1 },
-            { question: 'Can you make a primary color by mixing other colors?', options: ['Yes, always', 'No, you cannot', 'Only sometimes', 'Only with paint'], correct: 1 }
+            {
+              visual: '🔴 🔵 🟡',
+              question: 'Which list shows the three primary paint colors?',
+              options: ['red, blue, yellow', 'green, orange, purple', 'pink, brown, gray'],
+              correct: 0,
+              explanation: 'Red, blue, and yellow are the primary colors in this paint-mixing lesson.'
+            },
+            {
+              visual: '🟢  🔴',
+              question: 'Which circle shows a primary color?',
+              options: ['red', 'green', 'both circles'],
+              correct: 0,
+              explanation: 'Red is primary. Green is made by mixing yellow and blue.'
+            },
+            {
+              visual: '🔴 + 🟡 = 🟠',
+              question: 'What does this color recipe show?',
+              options: ['Red and yellow make orange', 'Blue and yellow make orange', 'Orange makes red'],
+              correct: 0,
+              explanation: 'Mixing red and yellow paint makes orange.'
+            }
           ]
         },
         // ---------- Lesson 21.2: Secondary Colors ----------
@@ -205,7 +225,7 @@ window.AppData.art = {
           learnContent: {
             title: 'Express Yourself with Art!',
             paragraphs: [
-              'Art is all about being creative and expressing how you feel! There is no wrong way to make art. You can draw anything you imagine — a dragon 🐉, a spaceship 🚀, or even a rainbow pizza 🍕🌈!',
+              'Art is a way to make and share ideas. You can draw something you see, remember, feel, or imagine — a dragon 🐉, a spaceship 🚀, or even a rainbow pizza 🍕🌈!',
               'When you draw freely, you get to be the boss of your art! Pick your favorite colors 🖍️, use any shapes you like, and add all the lines and patterns you want. Your art is special because YOU made it!',
               'Famous artists like to try new things. Some artists use big bold colors. Some use lots of tiny dots. Some draw real things, and some draw things from their imagination! What kind of artist are you? 🤔'
             ],
@@ -231,12 +251,12 @@ window.AppData.art = {
               { text: 'Art lets you express your feelings', category: 'True' },
               { text: 'You must copy others to make good art', category: 'False' }
             ],
-            explanation: 'Art has no right or wrong way. Every artist is unique and special!'
+            explanation: 'Artists make choices about tools, colors, shapes, and ideas. Every artist can make different choices.'
           },
           checkQuestions: [
-            { question: 'What is the most important thing about making art?', options: ['Being perfect', 'Copying someone else', 'Being creative and having fun', 'Using only one color'], correct: 2 },
+            { question: 'What can an artist choose?', options: ['Colors, tools, and ideas', 'Only one correct color', 'Only what another person draws'], correct: 0 },
             { question: 'Which of these is an art tool?', options: ['A fork', 'A paintbrush', 'A pillow', 'A shoe'], correct: 1 },
-            { question: 'Is there a wrong way to make art?', options: ['Yes, there is only one right way', 'No, art is about expressing yourself', 'Only grown-ups can do art right', 'You must always draw real things'], correct: 1 }
+            { question: 'Why might two drawings of the same dog look different?', options: ['Artists make different choices', 'Only one artist looked', 'Every dog must look the same'], correct: 0 }
           ]
         }
       ],

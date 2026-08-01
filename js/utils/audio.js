@@ -5,7 +5,8 @@
 
 window.AudioService = (function () {
   let audioCtx = null;
-  let enabled = true;
+  let effectsEnabled = true;
+  let speechEnabled = true;
   let selectedVoice = null;
 
   function findFemaleVoice() {
@@ -69,7 +70,7 @@ window.AudioService = (function () {
   }
 
   function playTone(frequency, duration, type, volume) {
-    if (!enabled) return;
+    if (!effectsEnabled) return;
     try {
       resumeContext();
       const ctx = getContext();
@@ -89,7 +90,7 @@ window.AudioService = (function () {
   }
 
   function playNotes(notes) {
-    if (!enabled) return;
+    if (!effectsEnabled) return;
     try {
       resumeContext();
       const ctx = getContext();
@@ -113,15 +114,39 @@ window.AudioService = (function () {
   }
 
   return {
-    isEnabled: function () { return enabled; },
+    isEnabled: function () { return effectsEnabled; },
+
+    areEffectsEnabled: function () { return effectsEnabled; },
+
+    isSpeechEnabled: function () { return speechEnabled; },
 
     toggle: function () {
-      enabled = !enabled;
-      return enabled;
+      effectsEnabled = !effectsEnabled;
+      return effectsEnabled;
     },
 
     setEnabled: function (val) {
-      enabled = !!val;
+      effectsEnabled = !!val;
+    },
+
+    toggleEffects: function () {
+      effectsEnabled = !effectsEnabled;
+      return effectsEnabled;
+    },
+
+    setEffectsEnabled: function (val) {
+      effectsEnabled = !!val;
+    },
+
+    toggleSpeech: function () {
+      speechEnabled = !speechEnabled;
+      if (!speechEnabled) this.stopSpeaking();
+      return speechEnabled;
+    },
+
+    setSpeechEnabled: function (val) {
+      speechEnabled = !!val;
+      if (!speechEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     },
 
     // Click / tap sound
@@ -184,7 +209,7 @@ window.AudioService = (function () {
 
     // Whoosh (page transition)
     whoosh: function () {
-      if (!enabled) return;
+      if (!effectsEnabled) return;
       try {
         resumeContext();
         const ctx = getContext();
@@ -214,7 +239,7 @@ window.AudioService = (function () {
 
     // Speak text aloud using HTML5 Web Speech API
     speak: function (text) {
-      if (!enabled) return;
+      if (!speechEnabled) return;
       if ('speechSynthesis' in window) {
         try {
           window.speechSynthesis.cancel();

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/activities.css">
   <link rel="stylesheet" href="css/quiz.css">
   <link rel="stylesheet" href="css/progress.css">
+  <link rel="stylesheet" href="css/structured.css">
 </head>
 <body>
 
@@ -29,9 +30,9 @@
         <span class="welcome-trophy bounce-in delay-1">🏆</span>
         <span class="welcome-trophy bounce-in delay-2">🏅</span>
       </div>
-      <h1 class="welcome-title">Welcome to<br><span class="glow-text">Champion Academy!</span></h1>
-      <h2 class="welcome-edition-badge">1ST GRADE EDITION</h2>
-      <p class="welcome-subtitle">Interactive Learning Worksheets for 1st Graders</p>
+      <h1 class="welcome-title">Welcome to<br><span class="glow-text">Your Learning Path!</span></h1>
+      <h2 class="welcome-edition-badge">FIRST GRADE</h2>
+      <p class="welcome-subtitle">One small step at a time.</p>
       <div class="welcome-input-group">
         <label for="student-name-input" class="welcome-label">What's your name, champion?</label>
         <input
@@ -47,16 +48,7 @@
       <button id="start-btn" class="btn btn-primary btn-xl pulse-glow" disabled>
         🚀 Let's Go!
       </button>
-      <p class="welcome-hint">Press Enter or click the button to start!</p>
-      
-      <div class="auth-divider">
-        <span>OR</span>
-      </div>
-      
-      <button id="google-signin-btn" class="btn btn-google btn-lg">
-        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.5 24c0-1.65-.15-3.22-.42-4.75H24v9.03h12.75c-.55 2.87-2.17 5.3-4.61 6.94l7.2 5.58c4.21-3.88 6.66-9.59 6.66-16.8z'/%3E%3Cpath fill='%23FBBC05' d='M10.54 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.98-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.2-5.58c-2 1.34-4.55 2.13-7.69 2.13-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E" alt="Google Logo" class="google-icon">
-        Sign in with Google
-      </button>
+      <p class="welcome-hint">Press Enter or choose Let's Go.</p>
     </div>
   </div>
 
@@ -64,8 +56,8 @@
   <header id="app-header" class="app-header">
     <div class="header-left">
       <a href="#home" id="logo-link" class="logo" aria-label="Go to home page">
-        <span class="logo-icon">🏆</span>
-        <span class="logo-text">Champion Academy</span>
+        <span class="logo-icon">🌟</span>
+        <span class="logo-text">My Learning</span>
       </a>
     </div>
 
@@ -88,9 +80,23 @@
           <span class="stat-value" id="streak-value">0</span>
         </div>
       </div>
-      <button id="sound-toggle" class="btn-icon" title="Toggle Sound" aria-label="Toggle sound effects">
-        🔊
-      </button>
+      <div class="sound-control">
+        <button id="sound-toggle" class="sound-menu-button" aria-label="Open sound settings" aria-expanded="false" aria-controls="sound-menu">
+          <span id="sound-toggle-icon" aria-hidden="true">🔊</span>
+          <span class="sound-menu-label">Sound</span>
+        </button>
+        <div id="sound-menu" class="sound-menu hidden" role="group" aria-label="Sound settings">
+          <div class="sound-menu-title">Sound help</div>
+          <button id="voice-toggle" class="sound-setting-button" aria-pressed="true">
+            <span><strong>Voice help</strong><small>Reads directions aloud</small></span>
+            <span class="sound-setting-state">On</span>
+          </button>
+          <button id="effects-toggle" class="sound-setting-button" aria-pressed="true">
+            <span><strong>Fun sounds</strong><small>Answers and celebrations</small></span>
+            <span class="sound-setting-state">On</span>
+          </button>
+        </div>
+      </div>
       <a href="#progress" class="btn btn-accent btn-sm" id="progress-link">📊 My Progress</a>
       <div id="auth-status-container" class="auth-status-container">
         <button id="header-login-btn" class="btn btn-outline btn-sm">🔑 Sign In</button>
@@ -128,6 +134,7 @@
   <!-- Utilities -->
   <script src="js/utils/audio.js"></script>
   <script src="js/utils/animations.js"></script>
+  <script src="js/utils/question-quality.js"></script>
 
   <!-- Supabase & Auth Services -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -138,6 +145,7 @@
   <!-- Services -->
   <script src="js/services/storage.js"></script>
   <script src="js/services/progress.js"></script>
+  <script src="js/services/session.js"></script>
 
   <!-- Components -->
   <script src="js/components/progress-bar.js"></script>

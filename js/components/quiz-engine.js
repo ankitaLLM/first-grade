@@ -10,7 +10,8 @@ window.QuizEngine = (function () {
   var answers = [];
 
   function start(container, questions, moduleId, onFinish) {
-    currentQuiz = { questions: questions, moduleId: moduleId, onFinish: onFinish, container: container };
+    var preparedQuestions = window.QuestionQuality ? QuestionQuality.prepareAll(questions || []) : (questions || []);
+    currentQuiz = { questions: preparedQuestions, moduleId: moduleId, onFinish: onFinish, container: container };
     currentIndex = 0;
     score = 0;
     answers = [];
@@ -242,7 +243,6 @@ window.QuizEngine = (function () {
 
     // Save results
     Storage.saveQuizResult(currentQuiz.moduleId, score, total, stars, points);
-    Storage.addPoints(points);
 
     // Check if badge should be awarded
     var mod = Progress.findModule(currentQuiz.moduleId);

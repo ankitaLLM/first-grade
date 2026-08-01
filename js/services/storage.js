@@ -39,6 +39,7 @@ window.Storage = (function () {
     
     // Copy main settings
     defaults.soundEnabled = legacy.soundEnabled !== false;
+    defaults.speechEnabled = legacy.speechEnabled !== false;
     
     // Convert old progress to the 'default' profile
     if (legacy.studentName) {
@@ -150,6 +151,7 @@ window.Storage = (function () {
   function mergeProgress(local, remote) {
     var merged = getDefaults();
     merged.soundEnabled = remote.soundEnabled !== undefined ? remote.soundEnabled : local.soundEnabled;
+    merged.speechEnabled = remote.speechEnabled !== undefined ? remote.speechEnabled : local.speechEnabled;
     merged.activeProfileId = remote.activeProfileId || local.activeProfileId || 'default';
     
     // Merge all profiles
@@ -171,6 +173,8 @@ window.Storage = (function () {
           streak: Math.max(lProf.streak || 0, rProf.streak || 0),
           lastStreakDate: rProf.lastStreakDate || lProf.lastStreakDate || '',
           totalPoints: Math.max(lProf.totalPoints || 0, rProf.totalPoints || 0),
+          preferredTheme: rProf.preferredTheme || lProf.preferredTheme || 'basketball',
+          selectedArea: rProf.selectedArea || lProf.selectedArea || 'math',
           avatar: rProf.avatar || lProf.avatar || '👦',
           unlockedAvatars: Array.from(new Set((lProf.unlockedAvatars || ['👦', '👧', '👶']).concat(rProf.unlockedAvatars || ['👦', '👧', '👶']))),
           lessons: Object.assign({}, lProf.lessons || {}, rProf.lessons || {}),
@@ -207,6 +211,7 @@ window.Storage = (function () {
       version: '2.0',
       activeProfileId: 'default',
       soundEnabled: true,
+      speechEnabled: true,
       profiles: {
         'default': {
           id: 'default',
@@ -216,6 +221,8 @@ window.Storage = (function () {
           streak: 0,
           lastStreakDate: '',
           totalPoints: 0,
+          preferredTheme: 'basketball',
+          selectedArea: 'math',
           avatar: '🧽',
           unlockedAvatars: ['🧽', '🌟'],
           lessons: {},
@@ -253,6 +260,8 @@ window.Storage = (function () {
           streak: 0,
           lastStreakDate: '',
           totalPoints: 0,
+          preferredTheme: 'basketball',
+          selectedArea: 'math',
           avatar: '🧽',
           unlockedAvatars: ['🧽', '🌟'],
           lessons: {},
@@ -314,6 +323,8 @@ window.Storage = (function () {
         streak: 0,
         lastStreakDate: '',
         totalPoints: 0,
+        preferredTheme: 'basketball',
+        selectedArea: 'math',
         avatar: '🧽',
         unlockedAvatars: ['🧽', '🌟'],
         lessons: {},
@@ -394,6 +405,32 @@ window.Storage = (function () {
       var activeId = data.activeProfileId || 'default';
       if (data.profiles[activeId]) {
         data.profiles[activeId].studentName = name;
+        saveAll(data);
+      }
+    },
+
+    getPreferredTheme: function () {
+      return getActiveProfile().preferredTheme || 'basketball';
+    },
+
+    setPreferredTheme: function (themeId) {
+      var data = ensureData();
+      var activeId = data.activeProfileId || 'default';
+      if (data.profiles[activeId]) {
+        data.profiles[activeId].preferredTheme = themeId;
+        saveAll(data);
+      }
+    },
+
+    getSelectedArea: function () {
+      return getActiveProfile().selectedArea || 'math';
+    },
+
+    setSelectedArea: function (areaId) {
+      var data = ensureData();
+      var activeId = data.activeProfileId || 'default';
+      if (data.profiles[activeId]) {
+        data.profiles[activeId].selectedArea = areaId;
         saveAll(data);
       }
     },
@@ -556,6 +593,17 @@ window.Storage = (function () {
     setSoundEnabled: function (val) {
       var data = ensureData();
       data.soundEnabled = !!val;
+      saveAll(data);
+    },
+
+    isSpeechEnabled: function () {
+      var data = loadAll();
+      return data ? data.speechEnabled !== false : true;
+    },
+
+    setSpeechEnabled: function (val) {
+      var data = ensureData();
+      data.speechEnabled = !!val;
       saveAll(data);
     },
 

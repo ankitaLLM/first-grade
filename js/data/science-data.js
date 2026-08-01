@@ -21,42 +21,61 @@ window.AppData.science = {
         {
           id: 'lesson-13-1',
           number: '13.1',
-          title: 'What is Sound?',
+          title: 'Sound Starts with a Vibration',
+          standards: ['PA STEELS 1-PS4-1'],
+          sourceBasis: 'Pennsylvania STEELS Grade 1 and Core Knowledge Science: Exploring Light and Sound',
           learnContent: {
-            title: 'Sound is Vibration!',
+            title: 'Feel a Sound',
             paragraphs: [
-              'Sound is all around us. We hear sounds with our ears, but how are they made? Sound is made by vibrations! 🔊',
-              'A vibration is when something wiggles or moves back and forth super-fast. When you pluck a guitar string, it vibrates and makes a sound. When you talk, your vocal cords in your throat vibrate too!',
-              'You can feel vibrations! Gently touch your throat and hum a tune — do you feel the buzz? That is vibration!'
+              'Put two fingers gently on your throat. Hum, “Mmmm.” Do you feel a little buzz? That buzz is a vibration.',
+              'A vibration is a quick back-and-forth movement. A drum, bell, guitar string, or your throat can vibrate and make sound.'
             ],
-            keyPoint: 'Sound is created by vibrations, which are rapid back-and-forth movements.',
+            keyPoint: 'When an object vibrates, it can make sound.',
             examples: [
-              { visual: '🎸', text: 'Strumming guitar strings', label: 'strings vibrate' },
-              { visual: '🥁', text: 'Hitting a drum skin', label: 'skin vibrates' },
-              { visual: '🐝', text: 'Bee wings buzzing', label: 'wings vibrate fast' },
-              { visual: '🗣️', text: 'Vocal cords humming', label: 'throat vibrates' }
+              { visual: '🎸', text: 'Pluck a string', label: 'it wiggles and sounds' },
+              { visual: '🥁', text: 'Tap a drum', label: 'the drumhead vibrates' },
+              { visual: '🛎️', text: 'Ring a bell', label: 'the bell vibrates' },
+              { visual: '🗣️', text: 'Hum softly', label: 'your throat buzzes' }
             ],
-            tip: 'If you want to stop a sound, just touch the vibrating object to stop it from wiggling!'
+            tip: 'Try it: hum, then stop. The buzz and the sound stop together.'
           },
-                    activity: {
+          activity: {
             type: 'tap-color',
-            instruction: 'Color the VIBRATING objects yellow, and STILL objects blue!',
+            choiceInstruction: 'What is each object doing right now? Choose one answer for every card.',
             categories: [
-              { name: 'Vibrating (Makes Sound)', color: 'yellow', class: 'color-yellow' },
-              { name: 'Still (No Sound)', color: 'blue', class: 'color-blue' }
+              { name: 'Making sound', color: 'yellow', class: 'color-yellow' },
+              { name: 'Quiet and still', color: 'blue', class: 'color-blue' }
             ],
             items: [
-              { text: 'Plucked guitar string', category: 'Vibrating (Makes Sound)' },
-              { text: 'Book resting on table', category: 'Still (No Sound)' },
-              { text: 'Ringing school bell', category: 'Vibrating (Makes Sound)' },
-              { text: 'Pencil inside box', category: 'Still (No Sound)' }
+              { icon: '🎸', text: 'A guitar string is being plucked.', category: 'Making sound' },
+              { icon: '📕', text: 'A closed book rests on a desk.', category: 'Quiet and still' },
+              { icon: '🛎️', text: 'A hand is ringing a bell.', category: 'Making sound' },
+              { icon: '✏️', text: 'A pencil rests in a box.', category: 'Quiet and still' }
             ],
-            explanation: 'Sound is made when objects vibrate (move back and forth) quickly!'
+            explanation: 'The plucked string and ringing bell are vibrating, so they make sound. The resting book and pencil are quiet and still.'
           },
           checkQuestions: [
-            { question: 'What is a vibration?', options: ['A loud yell', 'A rapid back-and-forth movement', 'A type of musical instrument', 'A color of sound'], correct: 1 },
-            { question: 'How do you hear vibrations in the air?', options: ['With your eyes', 'With your ears', 'With your nose', 'With your hands'], correct: 1 },
-            { question: 'Gently touching your throat while humming reveals what?', options: ['Vibration', 'Light', 'Heat', 'Nothing'], correct: 0 }
+            {
+              visual: '🗣️ ✋',
+              question: 'Put your fingers on your throat and hum. What can you feel?',
+              options: ['A little buzz', 'A cold breeze', 'A bright light'],
+              correct: 0,
+              explanation: 'The little buzz is your throat vibrating while you hum.'
+            },
+            {
+              visual: '🥁',
+              question: 'Which action will make the drum vibrate?',
+              options: ['Tap it', 'Look at it', 'Set it down'],
+              correct: 0,
+              explanation: 'Tapping the drum makes its drumhead move back and forth.'
+            },
+            {
+              visual: '🛎️ 〰️',
+              question: 'What must the bell do to make sound?',
+              options: ['Vibrate', 'Change color', 'Grow bigger'],
+              correct: 0,
+              explanation: 'The bell vibrates. Those quick movements make sound.'
+            }
           ]
         },
         {
@@ -108,7 +127,7 @@ window.AppData.science = {
           checkQuestions: [
             { question: 'What is volume in science?', options: ['How high a sound is', 'How loud or soft a sound is', 'How fast sound travels', 'What makes sound'], correct: 1 },
             { question: 'Which sound is typically LOUD?', options: ['A whisper', 'A cat purring', 'A thunderclap', 'Leaves blowing'], correct: 2 },
-            { question: 'Do loud sounds use more or less energy than soft sounds?', options: ['More energy', 'Less energy', 'The same energy', 'No energy'], correct: 0 }
+            { question: 'What should you do if a sound feels too loud?', options: ['Move away and tell an adult', 'Stand closer', 'Yell over it'], correct: 0, explanation: 'Moving away from a very loud sound helps protect your ears.' }
           ]
         },
         {
@@ -557,7 +576,7 @@ window.AppData.science = {
           },
           checkQuestions: [
             { question: 'What body part does a fish use to breathe underwater?', options: ['Lungs', 'Gills', 'Fins', 'Tail'], correct: 1 },
-            { question: 'Why do birds have feathers?', options: ['To swim faster', 'To stay warm and help fly', 'To hear sounds', 'To grow seeds'], correct: 1 },
+            { question: 'How do feathers help many birds?', options: ['They help keep the bird warm', 'They help the bird breathe underwater', 'They help the bird grow seeds'], correct: 0, explanation: 'Feathers help birds keep warm. Wing feathers also help many birds fly.' },
             { question: 'What does a lion use its claws for?', options: ['Making music', 'Catching food and climbing', 'Flying', 'Breathing'], correct: 1 }
           ]
         },
@@ -990,7 +1009,7 @@ window.AppData.science = {
           checkQuestions: [
             { question: 'Which season has the warmest weather and longest daylight hours?', options: ['Winter', 'Fall', 'Summer', 'Spring'], correct: 2 },
             { question: 'Why does the amount of daylight change throughout the year?', options: ['The Sun moves closer and further', 'The Earth tilts as it goes around the Sun', 'The clouds block the sky', 'The Sun turns off early'], correct: 1 },
-            { question: 'What happens to trees in the Fall season?', options: ['They grow flowers', 'Their leaves change color and fall off', 'They freeze into ice', 'Nothing'], correct: 1 }
+            { question: 'What happens to many trees in Pennsylvania during fall?', options: ['Their leaves change color and fall', 'They grow new spring flowers', 'They freeze into ice'], correct: 0, explanation: 'Many Pennsylvania trees lose their leaves in fall, but not every kind of tree does.' }
           ]
         },
         {
@@ -1224,7 +1243,7 @@ window.AppData.science = {
           },
           checkQuestions: [
             { question: 'What does "improving a design" mean?', options: ['Throwing it away', 'Making it stronger, safer, or easier to use', 'Painting it blue only', 'Making it smaller only'], correct: 1 },
-            { question: 'If your paper airplane does not fly straight, what should you do?', options: ['Stop playing', 'Change the fold folds to improve its flight', 'Blame the paper', 'Buy a real plane'], correct: 1 },
+            { question: 'If your paper airplane does not fly straight, what should you do?', options: ['Change one fold and test again', 'Blame the paper', 'Stop without testing'], correct: 0, explanation: 'Engineers change one part, test it, and notice what happens.' },
             { question: 'What is the engineering loop?', options: ['A shape you draw', 'A continuous cycle of designing, testing, and improving', 'A track for toy cars', 'A type of knot'], correct: 1 }
           ]
         }

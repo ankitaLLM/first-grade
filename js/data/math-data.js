@@ -22,6 +22,8 @@ window.AppData.math = {
           id: 'lesson-6-1',
           number: '6.1',
           title: 'Counting 1-20',
+          standards: ['PA Grade 1: read, count, and represent numbers to 120'],
+          sourceBasis: 'Pennsylvania Grade 1 instructional focus and Open Up Resources K-5 Math',
           learnContent: {
             title: 'Let\'s Count to 20!',
             paragraphs: [
@@ -65,9 +67,27 @@ window.AppData.math = {
             ]
           },
           checkQuestions: [
-            { question: 'What number comes directly after 14?', options: ['13', '15', '16', '20'], correct: 1 },
-            { question: 'How many stars are in: ⭐⭐⭐⭐?', options: ['3', '4', '5', '6'], correct: 1 },
-            { question: 'What is the correct way to count: 1, 2, 3, ____, 5?', options: ['6', '4', '8', '10'], correct: 1 }
+            {
+              visual: '🏀 🏀 🏀 🏀 🏀',
+              question: 'How many basketballs do you see?',
+              options: ['4', '5', '6'],
+              correct: 1,
+              explanation: 'Touch each basketball once: 1, 2, 3, 4, 5.'
+            },
+            {
+              visual: '13  →  14  →  ?',
+              question: 'What number comes right after 14?',
+              options: ['13', '15', '16'],
+              correct: 1,
+              explanation: 'When we count forward, 15 comes after 14.'
+            },
+            {
+              visual: '16  17  __  19',
+              question: 'Which number is missing?',
+              options: ['15', '18', '20'],
+              correct: 1,
+              explanation: 'Count forward: 16, 17, 18, 19.'
+            }
           ]
         },
         {
@@ -1131,7 +1151,7 @@ window.AppData.math = {
             explanation: 'Subtracting is taking away. 7 circles take away 2 leaves 5!'
           },
           checkQuestions: [
-            { question: 'Solve this crossed-out subtraction: ⭐⭐⭐❌ = ?', options: ['2', '3', '4', '1'], correct: 1 },
+            { visual: '⭐ ⭐ ⭐ <s>⭐</s>', question: 'There were 4 stars. One is crossed out. How many are left?', options: ['2', '3', '4'], correct: 1, explanation: 'Four take away one leaves three.' },
             { question: 'What equation is shown by: 🍎🍎🍎🍎❌❌ = 🍎🍎?', options: ['4 - 2 = 2', '6 - 2 = 4', '6 - 4 = 2', '2 + 4 = 6'], correct: 1 },
             { question: 'If you draw 8 dots and cross out 5, how many dots are left?', options: ['2', '3', '4', '5'], correct: 1 }
           ]
@@ -1583,9 +1603,9 @@ window.AppData.math = {
             explanation: 'Each group with a slash represents 5 tallies. 5 + 5 + 3 = 13!'
           },
           checkQuestions: [
-            { question: 'How many tally marks are represented by a group of four vertical lines and one diagonal line?', options: ['4', '5', '6', '10'], correct: 1 },
-            { question: 'Count these tally marks: 🔠 |?', options: ['5', '6', '7', '10'], correct: 1 },
-            { question: 'Which tally group represents 8?', options: ['||||||||', '🔠 |||', '🔠 🔠', '🔠 ||'], correct: 1 }
+            { visual: '||||╱', question: 'How many marks are in one complete tally group?', options: ['4', '5', '6'], correct: 1, explanation: 'Four straight marks and one crossing mark make a group of five.' },
+            { visual: '||||╱  |', question: 'How many tally marks are shown?', options: ['5', '6', '7'], correct: 1, explanation: 'One group of five and one more makes six.' },
+            { visual: '||||╱  |||', question: 'How many tally marks are shown?', options: ['7', '8', '9'], correct: 1, explanation: 'One group of five and three more makes eight.' }
           ]
         },
         {

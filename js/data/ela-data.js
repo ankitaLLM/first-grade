@@ -22,6 +22,8 @@ window.AppData.ela = {
           id: 'lesson-1-1',
           number: '1.1',
           title: 'Consonant Sounds',
+          standards: ['PA Core CC.1.1.1.B', 'PA Core CC.1.1.1.D'],
+          sourceBasis: 'Pennsylvania Grade 1 foundational skills and Core Knowledge Language Arts Grade 1 Skills',
           learnContent: {
             title: 'Learning Consonant Sounds!',
             paragraphs: [
@@ -65,9 +67,30 @@ window.AppData.ela = {
             ]
           },
           checkQuestions: [
-            { question: 'What sound does the letter D make at the start of "Dog"?', options: ['/b/', '/d/', '/m/', '/s/'], correct: 1 },
-            { question: 'Which word starts with the /f/ sound?', options: ['Fox', 'Cat', 'Hat', 'Pig'], correct: 0 },
-            { question: 'What letter makes the starting sound in "Pig"?', options: ['B', 'P', 'T', 'G'], correct: 1 }
+            {
+              visual: '🐶  dog',
+              spokenPrompt: 'Dog. What sound do you hear first in dog? Choices: d, b, g.',
+              question: 'What sound do you hear first in “dog”?',
+              options: ['/d/', '/b/', '/g/'],
+              correct: 0,
+              explanation: 'Stretch the first sound: d-d-dog. Dog begins with /d/.'
+            },
+            {
+              visual: '🐟  🐱  ☀️',
+              spokenPrompt: 'Fish, cat, sun. Which picture starts with the f sound? Choices: fish, cat, sun.',
+              question: 'Which word starts with /f/?',
+              options: ['fish', 'cat', 'sun'],
+              correct: 0,
+              explanation: 'Fish begins with the sound /f/.'
+            },
+            {
+              visual: '🐷  pig',
+              spokenPrompt: 'Pig. Which letter spells the first sound in pig? Choices: p, t, m.',
+              question: 'Which letter spells the first sound in “pig”?',
+              options: ['p', 't', 'm'],
+              correct: 0,
+              explanation: 'Pig begins with /p/, and the letter p spells that sound.'
+            }
           ]
         },
         {
@@ -222,7 +245,7 @@ window.AppData.ela = {
                 name: 'L-blends (bl, cl, fl)',
                 items: [
                   { value: 'blue', text: 'Blue' },
-                  { value: 'frog', text: 'Fly' } // wait, fly has fl
+                  { value: 'fly', text: 'Fly' }
                 ]
               },
               {
@@ -744,7 +767,7 @@ window.AppData.ela = {
           checkQuestions: [
             { question: 'Which question word helps us find the location of a story?', options: ['Who', 'What', 'Where', 'Why'], correct: 2 },
             { question: 'If we ask "Who is in the story?", we want to find the...', options: ['Setting', 'Characters', 'Moral', 'Worksheet'], correct: 1 },
-            { question: 'In the story "Leo lost his ball," what did Leo lose?', options: ['His keys', 'His crown', 'His soccer ball', 'His lunch'], correct: 2 }
+            { question: 'In the sentence “Leo lost his ball,” what did Leo lose?', options: ['His ball', 'His keys', 'His lunch'], correct: 0, explanation: 'The sentence directly says that Leo lost his ball.' }
           ]
         },
         {
@@ -1033,42 +1056,64 @@ window.AppData.ela = {
         {
           id: 'lesson-4-1',
           number: '4.1',
-          title: 'Writing Letters & Words',
+          title: 'Spaces Make Words Clear',
+          standards: ['PA Core CC.1.4.1.R'],
+          sourceBasis: 'Pennsylvania Grade 1 writing conventions and Core Knowledge Language Arts Grade 1 Skills',
           learnContent: {
-            title: 'Trace and Write Letters!',
+            title: 'Give Every Word Some Space',
             paragraphs: [
-              'Writing starts with forming our letters neatly. We write from top to bottom, and from left to right! ✍️',
-              'Lowercase letters have different heights: tall letters (like t, h, b) reach the top line; short letters (like a, c, e) stay in the middle; and tail letters (like g, y, p) hang below the bottom line.',
-              'Leaving space between letters helps make our words clear and readable.'
+              'A sentence is made of separate words. We leave a small space after each word so the sentence is easy to read.',
+              'Use a finger space: write one word, leave a space about as wide as your finger, and then write the next word.'
             ],
-            keyPoint: 'Writing letters correctly and leaving space between them makes our words clear.',
+            keyPoint: 'Leave one clear space between words.',
             examples: [
-              { visual: 't', text: 'Tall letter', label: 'reaches the top' },
-              { visual: 'a', text: 'Short letter', label: 'stays in middle' },
-              { visual: 'g', text: 'Tail letter', label: 'hangs down' },
-              { visual: '✍️', text: 'Left to Right', label: 'writing path' }
+              { visual: '🐶', text: 'My dog can run.', label: 'four clear words' },
+              { visual: '☀️', text: 'The sun is hot.', label: 'spaces help us read' },
+              { visual: '☝️', text: 'Finger space', label: 'leave room after a word' },
+              { visual: '➡️', text: 'Left to right', label: 'follow the words across' }
             ],
-            tip: 'Hold your pencil gently like a baby bird — not too tight!'
+            tip: 'Point under each word as you read. Your finger should stop once for each word.'
           },
-                    activity: {
+          activity: {
             type: 'tap-color',
-            instruction: 'Color the sentences with correct spaces YELLOW and sentences with no spaces BLUE!',
+            choiceInstruction: 'Can you read the words clearly? Choose one answer for every sentence.',
             categories: [
-              { name: 'Correct Spacing', color: 'yellow', class: 'color-yellow' },
-              { name: 'No Spacing', color: 'blue', class: 'color-blue' }
+              { name: 'Clear spaces', color: 'yellow', class: 'color-yellow' },
+              { name: 'Words stuck together', color: 'blue', class: 'color-blue' }
             ],
             items: [
-              { text: 'I see a dog.', category: 'Correct Spacing' },
-              { text: 'Iseeadog.', category: 'No Spacing' },
-              { text: 'The sun is hot.', category: 'Correct Spacing' },
-              { text: 'Thesunishot.', category: 'No Spacing' }
+              { icon: '🐶', text: 'I see a dog.', category: 'Clear spaces' },
+              { icon: '🐶', text: 'Iseeadog.', category: 'Words stuck together' },
+              { icon: '☀️', text: 'The sun is hot.', category: 'Clear spaces' },
+              { icon: '☀️', text: 'Thesunishot.', category: 'Words stuck together' }
             ],
-            explanation: 'Putting finger spaces between words makes them easy to read!'
+            explanation: 'A clear space between each word helps your eyes find and read every word.'
           },
           checkQuestions: [
-            { question: 'Which letter has a "tail" that goes below the writing line?', options: ['a', 't', 'g', 'h'], correct: 2 },
-            { question: 'In what direction do we write sentences in English?', options: ['Right to left', 'Bottom to top', 'Left to right', 'Up and down'], correct: 2 },
-            { question: 'Which letter is a "tall" letter?', options: ['e', 'o', 'h', 'u'], correct: 2 }
+            {
+              visual: 'I see a dog.',
+              spokenPrompt: 'Read: I see a dog. Why is this sentence easy to read? Choices: It has spaces between words, It has no spaces, It has one long word.',
+              question: 'Why is this sentence easy to read?',
+              options: ['It has spaces between words', 'It has no spaces', 'It has one long word'],
+              correct: 0,
+              explanation: 'The spaces show where one word ends and the next word begins.'
+            },
+            {
+              visual: 'My▯dog▯runs.',
+              spokenPrompt: 'My, blank, dog, blank, runs. Where do spaces belong in this sentence? Choices: Between the words, Inside every word, Only at the end.',
+              supportText: 'Each box shows one missing space.',
+              question: 'Where do spaces belong in this sentence?',
+              options: ['Between the words', 'Inside every word', 'Only at the end'],
+              correct: 0,
+              explanation: 'Put one space between My and dog, and one space between dog and runs.'
+            },
+            {
+              visual: '🐶 🏀',
+              question: 'Which sentence has clear spaces?',
+              options: ['The dog gets the ball.', 'Thedog getstheball.', 'Thedoggetstheball.'],
+              correct: 0,
+              explanation: '“The dog gets the ball.” has one clear space between every word.'
+            }
           ]
         },
         {

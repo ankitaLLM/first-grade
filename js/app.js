@@ -22,20 +22,53 @@
     contentEl = document.getElementById('app-content');
 
     // Audio init
-    var soundEnabled = Storage.isSoundEnabled();
-    AudioService.setEnabled(soundEnabled);
-    updateSoundButton(soundEnabled);
+    var effectsEnabled = Storage.isSoundEnabled();
+    var speechEnabled = Storage.isSpeechEnabled ? Storage.isSpeechEnabled() : true;
+    AudioService.setEffectsEnabled(effectsEnabled);
+    AudioService.setSpeechEnabled(speechEnabled);
+    updateSoundButton(effectsEnabled, speechEnabled);
 
     // Sound toggle
     var soundBtn = document.getElementById('sound-toggle');
+    var soundMenu = document.getElementById('sound-menu');
     if (soundBtn) {
-      soundBtn.addEventListener('click', function () {
-        AudioService.init();
-        var enabled = AudioService.toggle();
-        Storage.setSoundEnabled(enabled);
-        updateSoundButton(enabled);
+      soundBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var willOpen = soundMenu && soundMenu.classList.contains('hidden');
+        if (soundMenu) soundMenu.classList.toggle('hidden', !willOpen);
+        soundBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       });
     }
+
+    var voiceBtn = document.getElementById('voice-toggle');
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var enabled = AudioService.toggleSpeech();
+        Storage.setSpeechEnabled(enabled);
+        updateSoundButton(AudioService.areEffectsEnabled(), enabled);
+      });
+    }
+
+    var effectsBtn = document.getElementById('effects-toggle');
+    if (effectsBtn) {
+      effectsBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        AudioService.init();
+        var enabled = AudioService.toggleEffects();
+        Storage.setSoundEnabled(enabled);
+        updateSoundButton(enabled, AudioService.isSpeechEnabled());
+        if (enabled) AudioService.pop();
+      });
+    }
+
+    document.addEventListener('click', function (event) {
+      if (!soundMenu || soundMenu.classList.contains('hidden')) return;
+      if (!event.target.closest('.sound-control')) {
+        soundMenu.classList.add('hidden');
+        if (soundBtn) soundBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
 
     // Welcome modal
     if (Storage.isFirstVisit()) {
@@ -134,9 +167,21 @@
     }
   }
 
-  function updateSoundButton(enabled) {
-    var btn = document.getElementById('sound-toggle');
-    if (btn) btn.textContent = enabled ? '🔊' : '🔇';
+  function updateSoundButton(effectsEnabled, speechEnabled) {
+    var icon = document.getElementById('sound-toggle-icon');
+    var voiceBtn = document.getElementById('voice-toggle');
+    var effectsBtn = document.getElementById('effects-toggle');
+    if (icon) icon.textContent = effectsEnabled || speechEnabled ? '🔊' : '🔇';
+    if (voiceBtn) {
+      voiceBtn.setAttribute('aria-pressed', speechEnabled ? 'true' : 'false');
+      var voiceState = voiceBtn.querySelector('.sound-setting-state');
+      if (voiceState) voiceState.textContent = speechEnabled ? 'On' : 'Off';
+    }
+    if (effectsBtn) {
+      effectsBtn.setAttribute('aria-pressed', effectsEnabled ? 'true' : 'false');
+      var effectsState = effectsBtn.querySelector('.sound-setting-state');
+      if (effectsState) effectsState.textContent = effectsEnabled ? 'On' : 'Off';
+    }
   }
 
   function updateAuthUI(user) {
@@ -233,6 +278,8 @@
     var parts = hash.split('/');
     var route = parts[0];
 
+    document.body.classList.toggle('child-mode', route === 'home' || route === 'area' || route === 'lesson');
+
     // Stop reading aloud when changing views
     if (window.AudioService && window.AudioService.stopSpeaking) {
       window.AudioService.stopSpeaking();
@@ -247,11 +294,14 @@
       case 'subject':
         renderSubject(parts[1]);
         break;
+      case 'area':
+        renderAreaFocus(parts[1]);
+        break;
       case 'module':
         renderModule(parts[1]);
         break;
       case 'lesson':
-        renderLesson(parts[1], parts[2]);
+        renderLesson(parts[1], parts[2], parts[3] === 'review');
         break;
       case 'quiz':
         renderQuiz(parts[1]);
@@ -269,6 +319,203 @@
 
   // ── Home View ────────────────────────────────────────────────
   function renderHome() {
+    Navigation.clearBreadcrumbs();
+
+    var name = Storage.getStudentName() || 'Champion';
+    var theme = SessionService.getTheme();
+    var themes = SessionService.getThemes();
+    var areas = SessionService.getAreas();
+    var selectedAreaId = SessionService.getSelectedArea();
+    var selectedState = SessionService.getAreaState(selectedAreaId);
+
+    var html = '<div class="kids-home page-enter">';
+    html += '<section class="kids-hero">';
+    html += '<div><div class="kids-kicker">Ready for a learning adventure?</div>';
+    html += '<h1>Hi, ' + escapeHtml(name) + '!</h1>';
+    html += '<p>Choose one area. We\'ll remember where you stopped.</p>';
+    html += '<button class="listen-page-button" id="home-listen-btn">🔊 Hear this page</button></div>';
+    html += '<div class="kids-hero-character" aria-hidden="true">' + theme.icon + '</div>';
+    html += '</section>';
+
+    if (selectedState && selectedState.nextLesson) {
+      var selectedNext = selectedState.nextLesson;
+      html += '<section class="continue-strip" style="--area-color:' + selectedState.area.color + ';--area-soft:' + selectedState.area.softColor + '">';
+      html += '<div class="continue-strip-icon" aria-hidden="true">' + selectedState.area.icon + '</div>';
+      html += '<div class="continue-strip-copy"><span>Continue ' + escapeHtml(selectedState.area.name) + '</span>';
+      html += '<strong>' + escapeHtml(selectedNext.lesson.title) + '</strong>';
+      html += '<small>' + (selectedState.isResuming ? 'Pick up where you stopped' : 'Your next activity is ready') + '</small></div>';
+      html += '<a class="continue-strip-button" href="#area/' + selectedAreaId + '">Continue →</a>';
+      html += '</section>';
+    }
+
+    html += '<section class="area-section" aria-labelledby="area-title">';
+    html += '<div class="area-section-heading"><div><span>Learning areas</span><h2 id="area-title">What do you want to do?</h2></div>';
+    html += '<p>Pick one. You can change areas after you finish.</p></div>';
+    html += '<div class="area-grid">';
+    areas.forEach(function (area) {
+      var state = SessionService.getAreaState(area.id);
+      var progress = state.progress;
+      var lastLabel = state.lastCompleted ? 'Last: ' + state.lastCompleted.lesson.title : 'New area · Start here';
+      html += '<a class="area-choice-card' + (area.id === selectedAreaId ? ' selected' : '') + '" href="#area/' + area.id + '" style="--area-color:' + area.color + ';--area-soft:' + area.softColor + '">';
+      html += '<div class="area-choice-top"><span class="area-character" aria-hidden="true">' + area.character + '</span>';
+      if (area.id === selectedAreaId) html += '<span class="area-last-chip">Last area</span>';
+      html += '</div><div class="area-choice-icon" aria-hidden="true">' + area.icon + '</div>';
+      html += '<h3>' + escapeHtml(area.name) + '</h3><p>' + escapeHtml(area.tagline) + '</p>';
+      html += '<div class="area-last-line">' + escapeHtml(lastLabel) + '</div>';
+      html += '<div class="area-progress"><span style="width:' + progress.percentage + '%"></span></div>';
+      html += '<div class="area-progress-label"><span>' + progress.completedLessons + ' of ' + progress.totalLessons + ' complete</span><strong>Choose →</strong></div>';
+      html += '</a>';
+    });
+    html += '</div></section>';
+
+    html += '<section class="buddy-picker" aria-labelledby="buddy-title"><div><span>Learning buddy</span><h2 id="buddy-title">Pick a buddy for today</h2></div><div class="buddy-choices">';
+    Object.keys(themes).forEach(function (id) {
+      var item = themes[id];
+      html += '<button class="buddy-choice' + (id === theme.id ? ' selected' : '') + '" data-theme="' + id + '" aria-pressed="' + (id === theme.id) + '" aria-label="' + escapeHtml(item.name) + '">' + item.icon + '</button>';
+    });
+    html += '</div></section>';
+    html += '<div class="grown-up-row"><a class="grown-up-link" href="#parent">Grown-up area</a></div></div>';
+
+    contentEl.innerHTML = html;
+
+    document.querySelectorAll('.buddy-choice').forEach(function (button) {
+      button.addEventListener('click', function () {
+        SessionService.setTheme(button.dataset.theme);
+        AudioService.pop();
+        renderHome();
+      });
+    });
+
+    var listenBtn = document.getElementById('home-listen-btn');
+    if (listenBtn) listenBtn.addEventListener('click', function () {
+      AudioService.speak('Hi ' + name + '. What do you want to do? Choose Math, Reading, Science, My World, or Art and Music.');
+    });
+  }
+
+  function renderAreaFocus(areaId) {
+    var state = SessionService.getAreaState(areaId);
+    if (!state) { renderHome(); return; }
+    SessionService.setSelectedArea(areaId);
+    Navigation.clearBreadcrumbs();
+
+    var area = state.area;
+    var nextArea = SessionService.getNextArea(areaId);
+    var html = '<div class="area-focus page-enter" style="--area-color:' + area.color + ';--area-soft:' + area.softColor + '">';
+    html += '<a class="area-back-link" href="#home">← All learning areas</a>';
+    html += '<section class="area-focus-hero"><div class="area-focus-character" aria-hidden="true">' + area.character + '</div><div>';
+    html += '<span class="area-focus-kicker">' + area.icon + ' Learning area</span><h1>' + escapeHtml(area.name) + '</h1>';
+    html += '<p>' + escapeHtml(area.tagline) + '</p><button class="listen-page-button" id="area-listen-btn">🔊 Hear this page</button></div>';
+    html += '<div class="area-focus-progress"><strong>' + state.progress.percentage + '%</strong><span>' + state.progress.completedLessons + ' skills finished</span></div></section>';
+
+    html += '<section class="area-action-grid">';
+    html += '<article class="area-action-card review-card"><div class="area-action-label">↻ First · Last time</div>';
+    if (state.lastCompleted) {
+      html += '<h2>' + escapeHtml(state.lastCompleted.lesson.title) + '</h2>';
+      html += '<p>You finished this skill. Do a quick review to make it strong.</p>';
+      html += '<div class="last-result">✓ Complete' + (state.lastCompleted.status.checkScore !== undefined ? ' · ' + state.lastCompleted.status.checkScore + ' of ' + ((state.lastCompleted.lesson.checkQuestions || []).length || 3) + ' on the check' : '') + '</div>';
+      html += '<a class="area-secondary-button" href="' + SessionService.lessonHref(state.lastCompleted, true) + '">Review last skill</a>';
+    } else {
+      html += '<h2>Fresh start!</h2><p>This is your first visit to ' + escapeHtml(area.name) + '. There is nothing to review yet.</p>';
+      html += '<div class="last-result new">★ Your first star is waiting</div>';
+    }
+    html += '</article>';
+
+    var nextItem = state.nextLesson;
+    html += '<article class="area-action-card next-card"><div class="area-action-label">▶ Next · Keep growing</div>';
+    if (nextItem) {
+      html += '<h2>' + escapeHtml(nextItem.lesson.title) + '</h2><p>' + escapeHtml(nextItem.module.title) + '</p>';
+      html += '<div class="next-step-list"><span>👋 Warm-up</span><span>📘 Learn</span><span>✏️ Your turn</span><span>⭐ Finish</span></div>';
+      html += '<a class="area-primary-button" href="' + SessionService.lessonHref(nextItem, false) + '">' + (state.isResuming ? 'Keep going' : 'Start this skill') + ' →</a>';
+    }
+    html += '</article></section>';
+
+    html += '<section class="skill-path"><div class="skill-path-heading"><div><span>Your path</span><h2>Skills in ' + escapeHtml(area.name) + '</h2></div><p>One little path at a time.</p></div><div class="skill-module-list">';
+    state.modules.forEach(function (mod, index) {
+      var moduleProgress = Progress.getModuleProgress(mod.id);
+      html += '<div class="skill-module-row"><span class="skill-module-number">' + (index + 1) + '</span><div><strong>' + escapeHtml(mod.title) + '</strong><small>' + moduleProgress.lessonsCompleted + ' of ' + moduleProgress.lessonsTotal + ' skills</small></div>';
+      html += '<div class="skill-module-bar"><span style="width:' + moduleProgress.percentage + '%"></span></div><b>' + moduleProgress.percentage + '%</b></div>';
+    });
+    html += '</div></section>';
+    html += '<a class="next-area-card" href="#area/' + nextArea.id + '"><span>Try another area next</span><strong>' + nextArea.icon + ' ' + escapeHtml(nextArea.name) + ' →</strong></a>';
+    html += '</div>';
+
+    contentEl.innerHTML = html;
+    var areaListenBtn = document.getElementById('area-listen-btn');
+    if (areaListenBtn) areaListenBtn.addEventListener('click', function () {
+      var message = 'This is ' + area.name + '. ';
+      message += state.lastCompleted ? 'First, you can review ' + state.lastCompleted.lesson.title + '. ' : 'This is a fresh start. ';
+      if (nextItem) message += 'Up next is ' + nextItem.lesson.title + '.';
+      AudioService.speak(message);
+    });
+  }
+
+  function renderTodayHome() {
+    Navigation.clearBreadcrumbs();
+
+    var name = Storage.getStudentName() || 'Champion';
+    var today = SessionService.getTodayLesson();
+    var theme = SessionService.getTheme();
+    var themes = SessionService.getThemes();
+    var steps = SessionService.getSteps(today ? today.status : {});
+    var completedSteps = steps.filter(function (step) { return step.done; }).length;
+    var subjectLabels = { ela: 'Reading', math: 'Math', science: 'Science', social: 'Social Studies', art: 'Art' };
+    var subjectIcons = { ela: '📖', math: '🔢', science: '🔬', social: '🌎', art: '🎨' };
+    var subjectLabel = today ? (subjectLabels[today.subject] || 'Learning') : 'Learning';
+    var actionLabel = today && today.status.completed ? 'Review Today\'s Lesson' :
+      (completedSteps > 0 ? 'Continue My Plan' : 'Start My Plan');
+
+    var html = '<div class="today-view page-enter">';
+    html += '<section class="today-greeting" aria-labelledby="today-title">';
+    html += '<div><div class="today-eyebrow">Your learning path</div>';
+    html += '<h1 id="today-title">Hi, ' + escapeHtml(name) + '!</h1>';
+    html += '<p>' + escapeHtml(theme.message) + '</p></div>';
+    html += '<div class="today-avatar" aria-hidden="true">' + theme.icon + '</div>';
+    html += '</section>';
+
+    if (today) {
+      html += '<section class="today-card" aria-labelledby="plan-title">';
+      html += '<div class="today-card-head"><div>';
+      html += '<div class="today-subject">' + (subjectIcons[today.subject] || '📘') + ' ' + subjectLabel + '</div>';
+      html += '<h2 id="plan-title">' + escapeHtml(today.lessonTitle) + '</h2>';
+      html += '</div><div class="today-time" aria-label="About 8 minutes">⏱ 8 min</div></div>';
+      html += '<ol class="today-steps" aria-label="Today\'s four steps">';
+      steps.forEach(function (step) {
+        html += '<li class="today-step' + (step.done ? ' done' : '') + '">';
+        html += '<span class="today-step-icon" aria-hidden="true">' + (step.done ? '✓' : step.icon) + '</span>';
+        html += '<span>' + step.label + '</span></li>';
+      });
+      html += '</ol>';
+      html += '<div class="today-card-action"><a class="today-start-btn" id="start-today-btn" href="' + today.href + '">' + actionLabel + ' →</a></div>';
+      html += '</section>';
+    }
+
+    html += '<section class="theme-panel" aria-labelledby="theme-title">';
+    html += '<h2 id="theme-title">Pick today\'s team</h2>';
+    html += '<p>The lesson stays the same. Only the fun theme changes.</p>';
+    html += '<div class="theme-choices">';
+    Object.keys(themes).forEach(function (id) {
+      var item = themes[id];
+      html += '<button class="theme-choice' + (id === theme.id ? ' selected' : '') + '" data-theme="' + id + '" aria-pressed="' + (id === theme.id) + '">';
+      html += '<span aria-hidden="true">' + item.icon + '</span>' + escapeHtml(item.name) + '</button>';
+    });
+    html += '</div></section>';
+    html += '<div class="grown-up-row"><a class="grown-up-link" href="#parent">Grown-up area</a></div>';
+    html += '</div>';
+
+    contentEl.innerHTML = html;
+
+    document.querySelectorAll('.theme-choice').forEach(function (button) {
+      button.addEventListener('click', function () {
+        SessionService.setTheme(button.dataset.theme);
+        AudioService.pop();
+        renderHome();
+      });
+    });
+  }
+
+  // The full curriculum catalog remains available for grown-up review and
+  // future authoring, but is intentionally not the child's home screen.
+  function renderCatalog() {
     Navigation.clearBreadcrumbs();
     var name = Storage.getStudentName() || 'Champion';
     var overall = Progress.getOverallProgress();
@@ -472,7 +719,7 @@
   }
 
   // ── Lesson View ──────────────────────────────────────────────
-  function renderLesson(moduleId, lessonId) {
+  function renderLesson(moduleId, lessonId, reviewMode) {
     var mod = Progress.findModule(moduleId);
     if (!mod) { renderHome(); return; }
 
@@ -482,15 +729,13 @@
     }
 
     Navigation.setBreadcrumbs([
-      { label: '🏠 Home', href: '#home' },
-      { label: subjectInfo ? subjectInfo.name : '', href: '#subject/' + mod.subject },
-      { label: mod.title, href: '#module/' + mod.id },
-      { label: 'Lesson' }
+      { label: 'Home', href: '#home' },
+      { label: reviewMode ? 'Quick review' : 'Today\'s lesson' }
     ]);
 
     contentEl.innerHTML = '<div class="page-enter" id="lesson-container"></div>';
     var container = document.getElementById('lesson-container');
-    LessonView.render(container, moduleId, lessonId);
+    LessonView.render(container, moduleId, lessonId, { review: !!reviewMode });
   }
 
   // ── Quiz View ────────────────────────────────────────────────
@@ -931,6 +1176,7 @@
     var name = Storage.getStudentName() || 'Student';
     var strengths = Progress.getStrengths();
     var data = Storage.getData();
+    var activeProfile = data.profiles && data.profiles[data.activeProfileId || 'default'];
 
     var html = '<div class="parent-view page-enter">';
 
@@ -948,7 +1194,7 @@
     html += '<div class="parent-analytics-card"><span class="parent-analytics-value">' + overall.totalBadges + '/' + overall.totalModules + '</span><span class="parent-analytics-label">Trophies Earned</span></div>';
     html += '<div class="parent-analytics-card"><span class="parent-analytics-value">' + overall.streak + ' days</span><span class="parent-analytics-label">Current Streak</span></div>';
     html += '<div class="parent-analytics-card"><span class="parent-analytics-value">' + overall.totalPoints + '</span><span class="parent-analytics-label">Total Points</span></div>';
-    var firstVisit = data.firstVisit ? new Date(data.firstVisit).toLocaleDateString() : 'N/A';
+    var firstVisit = activeProfile && activeProfile.firstVisit ? new Date(activeProfile.firstVisit).toLocaleDateString() : 'N/A';
     html += '<div class="parent-analytics-card"><span class="parent-analytics-value" style="font-size:var(--font-size-xl)">' + firstVisit + '</span><span class="parent-analytics-label">Started Learning</span></div>';
     html += '</div></div>';
 

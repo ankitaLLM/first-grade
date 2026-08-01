@@ -16,6 +16,9 @@ window.Activities = (function () {
 
     var type = activity.type;
     var html = '';
+    var instructionText = type === 'tap-color'
+      ? (activity.choiceInstruction || 'Choose the best group for each card.')
+      : (activity.instruction || 'Complete the activity!');
 
     switch (type) {
       case 'multiple-choice':
@@ -62,8 +65,8 @@ window.Activities = (function () {
       '<div class="activity-container">' +
         '<div class="activity-instruction" style="display:flex;align-items:center;gap:12px">' +
           '<span class="activity-instruction-icon">🎯</span> ' +
-          '<span style="flex-grow:1">' + (activity.instruction || 'Complete the activity!') + '</span>' +
-          '<button class="btn-icon speak-btn" data-text="' + (activity.instruction || 'Complete the activity!').replace(/"/g, '&quot;') + '" title="Read Aloud" style="flex-shrink:0">🔊</button>' +
+          '<span style="flex-grow:1">' + instructionText + '</span>' +
+          '<button class="btn-icon speak-btn" data-text="' + instructionText.replace(/"/g, '&quot;') + '" title="Read Aloud" style="flex-shrink:0">🔊</button>' +
         '</div>' +
         '<div class="activity-content" id="activity-content">' + html + '</div>' +
         '<div class="activity-feedback hidden" id="activity-feedback"></div>' +
@@ -141,7 +144,7 @@ window.Activities = (function () {
 
     var html = '<div class="sort-items" id="sort-items">';
     items.forEach(function (item) {
-      html += '<div class="sort-item" draggable="true" data-value="' + escapeHtml(item.value || item.text || item) + '">' +
+      html += '<div class="sort-item" draggable="true" role="button" tabindex="0" aria-label="Select ' + escapeHtml(item.text || item) + '" data-value="' + escapeHtml(item.value || item.text || item) + '">' +
         '<span class="sort-item-icon">' + (item.icon || '') + '</span>' +
         '<span class="sort-item-text">' + (item.text || item) + '</span>' +
         '</div>';
@@ -152,7 +155,9 @@ window.Activities = (function () {
     categories.forEach(function (cat) {
       html += '<div class="sort-category" data-category="' + escapeHtml(cat.name || cat) + '">' +
         '<div class="sort-category-header">' + (cat.name || cat) + '</div>' +
-        '<div class="sort-category-dropzone" data-category="' + escapeHtml(cat.name || cat) + '"></div>' +
+        '<div class="sort-category-dropzone" role="group" aria-label="' + escapeHtml(cat.name || cat) + ' answers" data-category="' + escapeHtml(cat.name || cat) + '">' +
+          '<button type="button" class="dropzone-action" aria-label="Put selected item in ' + escapeHtml(cat.name || cat) + '">Put here</button>' +
+        '</div>' +
         '</div>';
     });
     html += '</div>';
@@ -166,7 +171,7 @@ window.Activities = (function () {
 
     var html = '<div class="dd-items" id="dd-items">';
     items.forEach(function (item) {
-      html += '<div class="dd-item" draggable="true" data-id="' + escapeHtml(item.id || item.text || item) + '">' +
+      html += '<div class="dd-item" draggable="true" role="button" tabindex="0" aria-label="Select ' + escapeHtml(item.text || item) + '" data-id="' + escapeHtml(item.id || item.text || item) + '">' +
         (item.icon ? '<span class="dd-item-icon">' + item.icon + '</span>' : '') +
         '<span class="dd-item-text">' + (item.text || item) + '</span>' +
         '</div>';
@@ -177,8 +182,8 @@ window.Activities = (function () {
     targets.forEach(function (target) {
       html += '<div class="dd-target" data-target="' + escapeHtml(target.id || target.text || target) + '">' +
         '<div class="dd-target-label">' + (target.label || target.text || target) + '</div>' +
-        '<div class="dd-target-zone" data-target="' + escapeHtml(target.id || target.text || target) + '">' +
-          '<span class="dd-target-placeholder">Drop here</span>' +
+        '<div class="dd-target-zone" role="group" aria-label="' + escapeHtml(target.label || target.text || target) + ' answers" data-target="' + escapeHtml(target.id || target.text || target) + '">' +
+          '<button type="button" class="dropzone-action" aria-label="Put selected item in ' + escapeHtml(target.label || target.text || target) + '">Put here</button>' +
         '</div>' +
         '</div>';
     });
@@ -224,7 +229,7 @@ window.Activities = (function () {
 
     var html = '<div class="sequence-items" id="sequence-items">';
     items.forEach(function (item, i) {
-      html += '<div class="sequence-item" draggable="true" data-correct="' + item.correctIndex + '">' +
+      html += '<div class="sequence-item" draggable="true" role="button" tabindex="0" aria-label="Select to reorder ' + escapeHtml(item.text) + '" data-correct="' + item.correctIndex + '">' +
         '<span class="sequence-handle">☰</span>' +
         (item.icon ? '<span class="sequence-icon">' + item.icon + '</span>' : '') +
         '<span class="sequence-text">' + item.text + '</span>' +
@@ -605,7 +610,7 @@ window.Activities = (function () {
     var actions = document.getElementById('activity-actions');
     if (actions) {
       actions.innerHTML = '<button class="btn btn-primary btn-lg" id="activity-done-btn">' +
-        (isCorrect ? '✅ Continue' : '➡️ Continue') + '</button>';
+        (isCorrect ? '✅ Continue' : '↻ Try Again') + '</button>';
 
       var doneBtn = document.getElementById('activity-done-btn');
       if (doneBtn) {
@@ -620,8 +625,27 @@ window.Activities = (function () {
     setTimeout(function () {
       var items = document.querySelectorAll(itemSelector);
       var zones = document.querySelectorAll(zoneSelector);
+      var selectedItem = null;
+
+      function selectItem(item) {
+        if (selectedItem) selectedItem.classList.remove('selected-for-move');
+        selectedItem = item;
+        selectedItem.classList.add('selected-for-move');
+        AudioService.pop();
+      }
+
+      function activateWithKeyboard(element, callback) {
+        element.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            callback();
+          }
+        });
+      }
 
       items.forEach(function (item) {
+        item.addEventListener('click', function () { selectItem(item); });
+        activateWithKeyboard(item, function () { selectItem(item); });
         item.addEventListener('dragstart', function (e) {
           e.dataTransfer.setData('text/plain', item.outerHTML);
           e.dataTransfer.setData('text/id', item.dataset.id || item.dataset.value || '');
@@ -635,6 +659,17 @@ window.Activities = (function () {
       });
 
       zones.forEach(function (zone) {
+        function placeSelectedItem() {
+          if (!selectedItem) return;
+          selectedItem.classList.remove('selected-for-move');
+          zone.appendChild(selectedItem);
+          selectedItem.focus();
+          selectedItem = null;
+          AudioService.pop();
+        }
+
+        var dropAction = zone.querySelector('.dropzone-action');
+        if (dropAction) dropAction.addEventListener('click', placeSelectedItem);
         zone.addEventListener('dragover', function (e) {
           e.preventDefault();
           zone.classList.add('drag-over');
@@ -647,29 +682,11 @@ window.Activities = (function () {
         zone.addEventListener('drop', function (e) {
           e.preventDefault();
           zone.classList.remove('drag-over');
-          var html = e.dataTransfer.getData('text/plain');
-          var temp = document.createElement('div');
-          temp.innerHTML = html;
-          var newItem = temp.firstElementChild;
-          if (newItem) {
-            newItem.classList.remove('dragging');
-            zone.appendChild(newItem);
-            // Remove placeholder text
-            var placeholder = zone.querySelector('.dd-target-placeholder, .sort-placeholder');
-            if (placeholder) placeholder.remove();
-            // Remove from original location
-            var dragging = document.querySelector('.dragging');
-            if (dragging) dragging.remove();
+          var dragging = document.querySelector('.dragging');
+          if (dragging) {
+            zone.appendChild(dragging);
+            dragging.classList.remove('dragging');
             AudioService.pop();
-
-            // Re-enable drag on the newly placed item
-            newItem.addEventListener('dragstart', function (ev) {
-              ev.dataTransfer.setData('text/plain', newItem.outerHTML);
-              newItem.classList.add('dragging');
-            });
-            newItem.addEventListener('dragend', function () {
-              newItem.classList.remove('dragging');
-            });
           }
         });
       });
@@ -678,6 +695,44 @@ window.Activities = (function () {
 
   function enableReorderDrag(container) {
     var draggedItem = null;
+    var selectedItem = null;
+
+    function selectOrSwap(item) {
+      if (!selectedItem) {
+        selectedItem = item;
+        item.classList.add('selected-for-move');
+        AudioService.pop();
+        return;
+      }
+      if (selectedItem === item) {
+        selectedItem.classList.remove('selected-for-move');
+        selectedItem = null;
+        return;
+      }
+
+      var marker = document.createElement('span');
+      selectedItem.parentNode.insertBefore(marker, selectedItem);
+      item.parentNode.insertBefore(selectedItem, item);
+      marker.parentNode.insertBefore(item, marker);
+      marker.remove();
+      selectedItem.classList.remove('selected-for-move');
+      selectedItem = null;
+      item.focus();
+      AudioService.pop();
+    }
+
+    container.addEventListener('click', function (e) {
+      var item = e.target.closest('.sequence-item');
+      if (item) selectOrSwap(item);
+    });
+
+    container.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var item = e.target.closest('.sequence-item');
+      if (!item) return;
+      e.preventDefault();
+      selectOrSwap(item);
+    });
 
     container.addEventListener('dragstart', function (e) {
       draggedItem = e.target.closest('.sequence-item');
@@ -949,83 +1004,85 @@ window.Activities = (function () {
     }
   }
 
-  // ── Tap Color Rendering and Events ────────────────────────────
+  // ── Two-group card classification ─────────────────────────────
+  // Kept under the legacy "tap-color" data type so existing lessons remain
+  // compatible. Each card now carries its own two obvious choices; a child no
+  // longer has to remember a selected color and then find a tiny target.
   function renderTapColor(activity) {
     var categories = activity.categories || [];
     var items = activity.items || [];
-    
-    var html = '<div class="tap-color-container">';
-    
-    html += '<div class="tap-color-palette">';
-    categories.forEach(function (cat, i) {
-      var colorClass = cat.class || ('color-' + cat.color);
-      html += '<div class="tap-color-palette-item ' + colorClass + '" data-category="' + cat.name + '" data-class="' + colorClass + '" data-index="' + i + '">';
-      html += '🎨 ' + cat.name;
-      html += '</div>';
-    });
-    html += '</div>';
-    
-    html += '<div class="tap-color-items-grid">';
+
+    var html = '<div class="tap-choice-container">';
     items.forEach(function (item, i) {
-      html += '<div class="tap-color-item" data-index="' + i + '" data-correct-category="' + item.category + '">' + item.text + '</div>';
+      html += '<article class="tap-choice-card" data-index="' + i + '" data-correct-category="' + item.category + '">';
+      html += '<div class="tap-choice-prompt">' +
+        (item.icon ? '<span class="tap-choice-icon" aria-hidden="true">' + item.icon + '</span>' : '') +
+        '<strong>' + item.text + '</strong></div>';
+      html += '<div class="tap-choice-buttons" role="group" aria-label="Choose a group for ' + item.text.replace(/"/g, '&quot;') + '">';
+      categories.forEach(function (cat) {
+        var colorClass = cat.class || ('color-' + cat.color);
+        html += '<button type="button" class="tap-choice-button ' + colorClass + '" data-category="' + cat.name + '">' + cat.name + '</button>';
+      });
+      html += '</div></article>';
     });
-    html += '</div>';
-    
     html += '</div>';
     return html;
   }
 
   function bindTapColorEvents(activity, checkBtn, onComplete) {
-    var activeCategory = null;
-    var activeClass = null;
-    var userColoring = {};
-    
-    var paletteItems = document.querySelectorAll('.tap-color-palette-item');
-    var colorItems = document.querySelectorAll('.tap-color-item');
-    
-    paletteItems.forEach(function (palette) {
-      palette.addEventListener('click', function () {
-        AudioService.click();
-        paletteItems.forEach(function (p) { p.classList.remove('active'); });
-        palette.classList.add('active');
-        activeCategory = palette.dataset.category;
-        activeClass = palette.dataset.class;
-      });
-    });
-    
-    colorItems.forEach(function (itemEl) {
-      itemEl.addEventListener('click', function () {
-        if (!activeCategory) {
-          alert('Please select a color category from the palette first! 🎨');
-          return;
-        }
-        AudioService.pop();
-        paletteItems.forEach(function (p) {
-          itemEl.classList.remove(p.dataset.class);
+    var userChoices = {};
+    var cards = document.querySelectorAll('.tap-choice-card');
+
+    cards.forEach(function (card) {
+      card.querySelectorAll('.tap-choice-button').forEach(function (button) {
+        button.addEventListener('click', function () {
+          AudioService.pop();
+          card.querySelectorAll('.tap-choice-button').forEach(function (choice) {
+            choice.classList.remove('selected');
+            choice.setAttribute('aria-pressed', 'false');
+          });
+          button.classList.add('selected');
+          button.setAttribute('aria-pressed', 'true');
+          card.classList.add('answered');
+          userChoices[card.dataset.index] = button.dataset.category;
         });
-        itemEl.classList.add(activeClass);
-        userColoring[itemEl.dataset.index] = activeCategory;
       });
     });
-    
+
     if (checkBtn) {
       checkBtn.addEventListener('click', function () {
-        var items = activity.items || [];
+        if (Object.keys(userChoices).length < cards.length) {
+          var feedback = document.getElementById('activity-feedback');
+          if (feedback) {
+            feedback.classList.remove('hidden');
+            feedback.className = 'activity-feedback quiz-feedback gentle-prompt';
+            feedback.innerHTML = '<span class="quiz-feedback-icon">👆</span><div><p class="quiz-feedback-text">Choose one answer on every card.</p></div>';
+          }
+          return;
+        }
+
         var allCorrect = true;
-        
-        colorItems.forEach(function (itemEl) {
-          var idx = parseInt(itemEl.dataset.index);
-          var userAns = userColoring[idx];
-          var correctAns = itemEl.dataset.correctCategory;
-          
-          if (userAns === correctAns) {
-            itemEl.classList.add('correct');
+
+        cards.forEach(function (card) {
+          var userAnswer = userChoices[card.dataset.index];
+          var correctAnswer = card.dataset.correctCategory;
+          var selectedButton = card.querySelector('.tap-choice-button.selected');
+          var correctButton = Array.prototype.find.call(card.querySelectorAll('.tap-choice-button'), function (button) {
+            return button.dataset.category === correctAnswer;
+          });
+
+          if (userAnswer === correctAnswer) {
+            card.classList.add('correct');
+            if (selectedButton) selectedButton.classList.add('correct');
           } else {
-            itemEl.classList.add('wrong');
+            card.classList.add('wrong');
+            if (selectedButton) selectedButton.classList.add('wrong');
+            if (correctButton) correctButton.classList.add('show-correct');
             allCorrect = false;
           }
+          card.querySelectorAll('.tap-choice-button').forEach(function (button) { button.disabled = true; });
         });
-        
+
         showActivityFeedback(allCorrect, activity.explanation);
         checkBtn.classList.add('hidden');
         finishActivity(allCorrect, onComplete);
